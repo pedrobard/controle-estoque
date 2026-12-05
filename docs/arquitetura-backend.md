@@ -23,19 +23,22 @@ backend/
 ├── database/
 │   ├── migrations/
 │   │   ├── 001_criacao_tabela_administradores.sql
-│   │   └── 002_criacao_tabela_sessoes.sql
+│   │   ├── 002_criacao_tabela_sessoes.sql
+│   │   ├── 003_renomear_administradores_para_usuarios.sql
+│   │   └── 004_adicionar_proprietario_a_categorias_e_produtos.sql
 │   └── schema.sql
 ├── middlewares/
 │   ├── rate-limit-login.middleware.js
 │   ├── rate-limit-totp.middleware.js
+│   ├── rate-limit-cadastro.middleware.js
 │   ├── tratar-erros-json.js
 │   ├── validar-corpo-requisicao.middleware.js
 │   └── verificar-autenticacao.middleware.js
 ├── repositories/
-│   ├── administradores.repository.js
 │   ├── categorias.repository.js
 │   ├── movimentacoes.repository.js
-│   └── produtos.repository.js
+│   ├── produtos.repository.js
+│   └── usuarios.repository.js
 ├── routes/
 │   ├── ajustes-estoque.routes.js
 │   ├── auth.routes.js
@@ -62,11 +65,11 @@ backend/
 Cada pasta possui uma responsabilidade específica:
 
 - **controllers:** recebem os dados das requisições, chamam os serviços correspondentes e definem as respostas HTTP.
-- **database:** contém o schema do PostgreSQL e as migrations utilizadas para criar as tabelas de administradores e sessões.
+- **database:** contém o schema inicial do PostgreSQL e as migrations responsáveis pela evolução da estrutura do banco de dados, incluindo autenticação, usuários e isolamento dos dados por proprietário.
 - **middlewares:** executam verificações e tratamentos antes ou durante o processamento das requisições, incluindo validação, autenticação e limitação de tentativas.
-- **repositories:** concentram as consultas SQL e as operações de acesso ao banco de dados.
+- **repositories:** concentram as consultas SQL e as operações de acesso ao banco de dados. Nas operações relacionadas aos dados dos usuários, utilizam o identificador do usuário para limitar o acesso aos próprios registros.
 - **routes:** definem os caminhos da API, aplicam os middlewares necessários e direcionam as requisições para os controllers.
-- **scripts:** reúne scripts administrativos, como a criação do primeiro administrador.
+- **scripts:** reúne scripts administrativos, como a criação do primeiro administrador do sistema.
 - **services:** concentram as regras de negócio, realizam validações e coordenam as operações do sistema, incluindo a autenticação.
 - **utils:** reúne funções auxiliares utilizadas em diferentes partes do backend.
 
@@ -130,17 +133,23 @@ O projeto utiliza:
 - **verificar-autenticacao.middleware.js:** verifica se a sessão contém os dados de autenticação esperados e se ainda está dentro do prazo de validade. É aplicado às rotas protegidas de categorias, produtos, movimentações e ajustes de estoque.
 - **rate-limit-login.middleware.js:** limita as tentativas de login a cinco dentro de uma janela de quinze minutos, desconsiderando as requisições bem-sucedidas.
 - **rate-limit-totp.middleware.js:** limita as tentativas de verificação TOTP a cinco dentro de uma janela de cinco minutos, também desconsiderando as requisições bem-sucedidas.
+- **rate-limit-cadastro.middleware.js:** limita as requisições de cadastro a cinco dentro de uma janela de uma hora, contabilizando todas as tentativas.
 - **tratar-erros-json.js:** identifica erros de interpretação de JSON e retorna uma resposta adequada quando o corpo enviado contém JSON inválido.
 
 Além desses middlewares, o Express utiliza `express.json()` para interpretar os corpos das requisições no formato JSON e `express-session` para gerenciar as sessões dos usuários. O armazenamento das sessões é feito no PostgreSQL por meio de `connect-pg-simple`.
 
 ### Autenticação e sessões
 
-A autenticação é realizada em duas etapas. Primeiro, o usuário envia nome de usuário e senha pela rota `/auth/login`. Quando as credenciais são válidas, o backend cria uma sessão temporária para a etapa de verificação TOTP, com duração de cinco minutos. Em seguida, o código é validado pela rota `/auth/totp`.
+A autenticação utiliza nome de usuário e senha e pode incluir uma segunda etapa de verificação TOTP, caso o usuário tenha configurado esse recurso.
 
-Após a validação do TOTP, o backend regenera a sessão e cria uma sessão autenticada, com duração de cinco horas. As informações são armazenadas na tabela `sessoes` do PostgreSQL. Nas requisições às rotas protegidas, `verificarAutenticacao` confirma a autenticação e a validade da sessão antes de liberar o acesso.
+Quando o TOTP está configurado, o usuário informa suas credenciais pela rota `/auth/login`. Se forem válidas, o backend cria uma sessão temporária, com duração de cinco minutos, que permite apenas concluir a verificação TOTP pela rota `/auth/totp`.
 
-A rota `/auth/logout` encerra a sessão e remove o cookie correspondente. A rota `/auth/verificar` permite ao frontend consultar se a sessão está autenticada.
+Após a validação do código, o backend regenera a sessão e cria uma sessão autenticada, com duração de cinco horas. Quando o usuário não possui TOTP configurado, a autenticação é concluída diretamente após a validação das credenciais, também com sessão autenticada de cinco horas.
+
+As informações das sessões são armazenadas na tabela `sessoes` do PostgreSQL. Nas requisições às rotas protegidas, o middleware `verificarAutenticacao` confirma a autenticação e a validade da sessão antes de liberar o acesso.
+
+A rota `/auth/logout` encerra a sessão atual e remove o cookie correspondente. A rota `/auth/verificar` permite ao frontend consultar se a sessão está autenticada.
+
 
 ### Controllers
 
@@ -182,6 +191,27 @@ São responsáveis por operações como:
 - Bloquear registros durante operações que exigem controle de concorrência.
 
 Quando uma operação faz parte de uma transação, o repository recebe a conexão utilizada naquela transação. Isso permite que todas as consultas envolvidas participem da mesma operação.
+
+
+### Isolamento de dados entre usuários
+
+O sistema utiliza o identificador do usuário autenticado para controlar o acesso aos dados armazenados no banco de dados.
+
+Após a autenticação, o identificador do usuário fica associado à sessão. O middleware `verificarAutenticacao` verifica a validade da sessão e exige a presença desse identificador antes de permitir o acesso às rotas protegidas.
+
+Nas operações de produtos e categorias, os repositories utilizam o `idUsuario` nas consultas SQL para limitar listagens, consultas, alterações e exclusões aos registros pertencentes ao usuário autenticado.
+
+As movimentações também respeitam esse isolamento. Como cada movimentação está vinculada a um produto, as consultas utilizam o relacionamento entre `movimentacoes` e `produtos` para identificar o proprietário e limitar o acesso aos registros correspondentes.
+
+O banco de dados também possui restrições para reforçar essa separação:
+
+- Produtos e categorias possuem a coluna `id_usuario`, que identifica seu proprietário.
+- As chaves estrangeiras garantem que o usuário proprietário exista.
+- A chave estrangeira composta entre produtos e categorias impede que um produto seja associado a uma categoria pertencente a outro usuário.
+- Os índices auxiliam as consultas que filtram os registros pelo proprietário.
+
+Dessa forma, o isolamento é aplicado tanto na camada de aplicação quanto nas restrições do banco de dados.
+
 
 ## 4. Conexão com o banco de dados
 

@@ -16,7 +16,7 @@ Embora tenha surgido de uma necessidade pessoal, o sistema foi desenvolvido para
 - **Movimentações:** registra entradas e saídas de estoque.
 - **Ajustes de estoque:** permite corrigir quantidades, registrando o motivo de cada ajuste.
 - **Histórico:** reúne as movimentações realizadas e permite consultar seus detalhes e realizar estornos quando as regras do sistema permitem.
-- **Autenticação e segurança:** acesso administrativo protegido por usuário e senha, seguido de verificação em duas etapas com código TOTP. O sistema utiliza sessões armazenadas no PostgreSQL, controle de tentativas de autenticação e encerramento de sessão.
+- **Autenticação e segurança:** acesso protegido por nome de usuário e senha, com suporte opcional à verificação em duas etapas por código TOTP. O sistema utiliza sessões armazenadas no PostgreSQL, controle de tentativas de autenticação e encerramento de sessão.
 
 
 ## Capturas de tela
@@ -95,21 +95,24 @@ gerenciador-de-estoque/
 │   ├── database/
 │   │   ├── migrations/
 │   │   │   ├── 001_criacao_tabela_administradores.sql
-│   │   │   └── 002_criacao_tabela_sessoes.sql
+│   │   │   ├── 002_criacao_tabela_sessoes.sql
+│   │   │   ├── 003_renomear_administradores_para_usuarios.sql
+│   │   │   └── 004_adicionar_proprietario_a_categorias_e_produtos.sql
 │   │   └── schema.sql
 │   ├── middlewares/
 │   │   ├── rate-limit-login.middleware.js
 │   │   ├── rate-limit-totp.middleware.js
+│   │   ├── rate-limit-cadastro.middleware.js
 │   │   ├── tratar-erros-json.js
 │   │   ├── validar-corpo-requisicao.middleware.js
 │   │   └── verificar-autenticacao.middleware.js
 │   ├── repositories/
-│   │   ├── administradores.repository.js
+│   │   ├── usuarios.repository.js
 │   │   ├── categorias.repository.js
 │   │   ├── movimentacoes.repository.js
 │   │   └── produtos.repository.js
 │   ├── routes/
-│   │   ├── ajustes-estoque.routes.js
+│   │   ├── ajustes-estoque.routes.js 
 │   │   ├── auth.routes.js
 │   │   ├── categorias.routes.js
 │   │   ├── movimentacoes.routes.js
@@ -164,31 +167,32 @@ gerenciador-de-estoque/
 └── README.md
 ```
 
+
 ## Banco de dados
 
 O projeto utiliza PostgreSQL para armazenar os dados do estoque e da autenticação.
 
-As tabelas principais do gerenciamento de estoque são:
+As principais tabelas do sistema são:
 
-- **categorias:** armazena as categorias dos produtos.
-- **produtos:** armazena os produtos, suas quantidades, custos, preços e situação.
-- **movimentacoes:** registra entradas, saídas, ajustes e estornos do estoque.
-
-A autenticação utiliza duas tabelas adicionais:
-
-- **administradores:** armazena os dados do administrador, incluindo o hash da senha e o segredo TOTP criptografado.
+- **usuarios:** armazena os dados dos usuários, incluindo nome de usuário, hash da senha, segredo TOTP criptografado e perfil de acesso.
 - **sessoes:** armazena as sessões de autenticação.
+- **categorias:** armazena as categorias dos produtos, vinculadas ao usuário proprietário.
+- **produtos:** armazena os produtos, suas quantidades, custos, preços e situação, vinculados ao usuário proprietário.
+- **movimentacoes:** registra entradas, saídas, ajustes e estornos do estoque.
 
 Os scripts SQL estão organizados em:
 
-- `backend/database/schema.sql`: criação das tabelas do estoque.
-- `backend/database/migrations/`: scripts de criação das tabelas de autenticação.
+- `backend/database/schema.sql`: criação das tabelas iniciais do gerenciamento de estoque.
+- `backend/database/migrations/`: scripts responsáveis pela criação e evolução da estrutura do banco de dados e da autenticação.
+
+As migrations devem ser executadas na ordem numérica, pois algumas dependem das alterações realizadas pelas anteriores.
+
 
 ## Como executar o projeto
 
 ### Pré-requisitos
 
-- Node.js 18 ou superior
+- Node.js 20.19.0 ou superior
 - PostgreSQL
 
 ### 1. Configurar o banco de dados
@@ -198,6 +202,8 @@ Crie um banco de dados no PostgreSQL e execute os scripts SQL na seguinte ordem:
 1. `backend/database/schema.sql`
 2. `backend/database/migrations/001_criacao_tabela_administradores.sql`
 3. `backend/database/migrations/002_criacao_tabela_sessoes.sql`
+4. `backend/database/migrations/003_renomear_administradores_para_usuarios.sql`
+5. `backend/database/migrations/004_adicionar_proprietario_a_categorias_e_produtos.sql`
 
 ### 2. Instalar as dependências
 
@@ -237,7 +243,9 @@ Na pasta `backend`, execute:
 node scripts/criar-administrador-inicial.js
 ```
 
-Durante a execução, o script solicitará os dados necessários para cadastrar o administrador inicial. Informe o nome de usuário e a senha solicitados e siga as instruções exibidas no terminal.
+Durante a execução, o script solicitará um nome de usuário e uma senha com pelo menos 12 caracteres. Em seguida, apresentará um QR Code para configurar o TOTP em um aplicativo autenticador e solicitará o código gerado para confirmar a configuração.
+
+A configuração do TOTP é obrigatória para o administrador inicial.
 
 Guarde essas credenciais com segurança, pois elas serão utilizadas para acessar o sistema.
 

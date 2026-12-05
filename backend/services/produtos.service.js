@@ -3,14 +3,14 @@ import db from "../db.js";
 import { reverterTransacao } from "../utils/transacoes.js";
 
 
-export async function listar() {
-    const produtos = await produtosRepository.listar();
+export async function listar(idUsuario) {
+    const produtos = await produtosRepository.listar(idUsuario);
 
     return produtos;
 }
 
 
-export async function buscarPorId(id) {
+export async function buscarPorId(idUsuario, id) {
     if (!Number.isInteger(id) || id <= 0) {
 
         const erro = new Error("O ID é inválido.");
@@ -19,7 +19,7 @@ export async function buscarPorId(id) {
         throw erro;
     }
 
-    const produto = await produtosRepository.buscarPorId(id);
+    const produto = await produtosRepository.buscarPorId(idUsuario, id);
 
     if (!produto) {
 
@@ -34,7 +34,7 @@ export async function buscarPorId(id) {
 
 
 
-export async function cadastrar(dados) {
+export async function cadastrar(idUsuario, dados) {
     const { nome, idCategoria, quantidade, custoInicial = 0, preco, estoqueMinimo } = dados;
 
     if (typeof nome !== "string" || nome.trim() === "") {
@@ -126,7 +126,7 @@ export async function cadastrar(dados) {
 
         // verificar se a categoria existe e bloquear sua linha
         etapa = "consultar categoria";
-        const categoriaExistente = await produtosRepository.buscarCategoriaPorId(idCategoriaNum, client);
+        const categoriaExistente = await produtosRepository.buscarCategoriaPorId(idCategoriaNum, idUsuario, client);
 
         if (!categoriaExistente) {
             const erro = new Error("A categoria selecionada não existe.");
@@ -137,7 +137,7 @@ export async function cadastrar(dados) {
 
         // cadastrar produto
         etapa = "cadastrar produto";
-        const produto = await produtosRepository.cadastrar({
+        const produto = await produtosRepository.cadastrar(idUsuario, {
             idCategoria: idCategoriaNum,
             nome: nome.trim(),
             quantidade: quantidadeNum,
@@ -202,7 +202,7 @@ export async function cadastrar(dados) {
 
 
 
-export async function editar(id, dados) {
+export async function editar(idUsuario, id, dados) {
     const { nome, idCategoria, preco, estoqueMinimo } = dados;
 
     if (!Number.isInteger(id) || id <= 0) {
@@ -268,7 +268,7 @@ export async function editar(id, dados) {
 
         // bloquear produto para edição
         etapa = "consultar produto";
-        const produtoExistente = await produtosRepository.buscarParaAtualizacao(id, client);
+        const produtoExistente = await produtosRepository.buscarParaAtualizacao(id, idUsuario, client);
 
         if (!produtoExistente) {
             const erro = new Error("Produto não encontrado.");
@@ -287,7 +287,7 @@ export async function editar(id, dados) {
 
         // verificar se a categoria existe
         etapa = "consultar categoria";
-        const categoriaExistente = await produtosRepository.buscarCategoriaPorId(idCategoriaNum, client);
+        const categoriaExistente = await produtosRepository.buscarCategoriaPorId(idCategoriaNum, idUsuario, client);
 
         if (!categoriaExistente) {
             const erro = new Error("Essa categoria não está cadastrada.");
@@ -298,7 +298,7 @@ export async function editar(id, dados) {
 
         // atualizar produto
         etapa = "atualizar produto";
-        const produtoAtualizado = await produtosRepository.editar(id,
+        const produtoAtualizado = await produtosRepository.editar(id, idUsuario,
             {
                 nome: nome.trim(),
                 idCategoria: idCategoriaNum,
@@ -356,7 +356,7 @@ export async function editar(id, dados) {
 }
 
 
-export async function alterarStatus(id, statusSolicitado) {
+export async function alterarStatus(idUsuario, id, statusSolicitado) {
 
     // validar ID
     if (!Number.isInteger(id) || id <= 0) {
@@ -391,7 +391,7 @@ export async function alterarStatus(id, statusSolicitado) {
 
         // bloquear produto para alteração
         etapa = "consultar produto";
-        const produtoExistente = await produtosRepository.buscarParaAtualizacao(id, client);
+        const produtoExistente = await produtosRepository.buscarParaAtualizacao(id, idUsuario, client);
 
         if (!produtoExistente) {
             const erro = new Error("Produto não encontrado.");
@@ -433,7 +433,7 @@ export async function alterarStatus(id, statusSolicitado) {
 
         // atualizar status
         etapa = "atualizar status";
-        const produtoAtualizado = await produtosRepository.alterarStatus(id, statusSolicitado, client);
+        const produtoAtualizado = await produtosRepository.alterarStatus(id, idUsuario, statusSolicitado, client);
 
         if (!produtoAtualizado) {
             const erro = new Error("Não foi possível alterar o status do produto.");
@@ -485,7 +485,7 @@ export async function alterarStatus(id, statusSolicitado) {
     }
 }
 
-export async function excluir(id) {
+export async function excluir(idUsuario, id) {
 
     // validar ID
     if (!Number.isInteger(id) || id <= 0) {
@@ -511,7 +511,7 @@ export async function excluir(id) {
 
         // bloquear produto para exclusão
         etapa = "consultar produto";
-        const produtoExistente = await produtosRepository.buscarParaExclusao(id, client);
+        const produtoExistente = await produtosRepository.buscarParaExclusao(id, idUsuario, client);
 
         if (!produtoExistente) {
             const erro = new Error("Produto não encontrado.");
@@ -543,7 +543,7 @@ export async function excluir(id) {
 
         // excluir produto logicamente
         etapa = "excluir produto";
-        const produtoExcluido = await produtosRepository.excluir(id, client);
+        const produtoExcluido = await produtosRepository.excluir(id, idUsuario, client);
 
         if (!produtoExcluido) {
             const erro = new Error("Não foi possível excluir o produto.");

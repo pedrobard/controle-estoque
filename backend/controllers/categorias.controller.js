@@ -3,7 +3,9 @@ import * as categoriasService from "../services/categorias.service.js";
 
 export async function listar(req, res) {
     try {
-        const categorias = await categoriasService.listar();
+        const idUsuario = req.session.idUsuario;
+
+        const categorias = await categoriasService.listar(idUsuario);
 
         return res.status(200).json({mensagem: "Categorias encontradas com sucesso.", dados: categorias});
 
@@ -16,9 +18,11 @@ export async function listar(req, res) {
 
 export async function cadastrar(req, res) {
     try {
+        const idUsuario = req.session.idUsuario;
+
         const { nome } = req.body;
 
-        const categoria = await categoriasService.cadastrar(nome);
+        const categoria = await categoriasService.cadastrar(idUsuario, nome);
 
         return res.status(201).json({mensagem: "Categoria cadastrada com sucesso.", dados: categoria});
 
@@ -31,10 +35,12 @@ export async function cadastrar(req, res) {
 
 export async function editar(req, res) {
     try {
+        const idUsuario = req.session.idUsuario;
+
         const id = Number(req.params.id);
         const { nome } = req.body;
 
-        const categoria = await categoriasService.editar(id, nome);
+        const categoria = await categoriasService.editar(idUsuario, id, nome);
 
         return res.status(200).json({ mensagem: "Categoria atualizada com sucesso.", dados: categoria});
 
@@ -48,9 +54,11 @@ export async function editar(req, res) {
 
 export async function excluir(req, res) {
     try {
+        const idUsuario = req.session.idUsuario;
+
         const id = Number(req.params.id);
 
-        const categoria = await categoriasService.excluir(id);
+        const categoria = await categoriasService.excluir(idUsuario, id);
 
         return res.status(200).json({mensagem: "Categoria excluída com sucesso.",dados: categoria});
 

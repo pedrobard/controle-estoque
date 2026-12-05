@@ -61,7 +61,7 @@ export async function carregarProdutos() {
 
 
     } catch (erro) {
-        console.error(erro);
+        
         alert("nao foi possivel conectar ao banco");
 
         listaProdutos.innerHTML = `
@@ -143,7 +143,7 @@ async function cadastrarProduto() {
 
 
         } catch (erro) {
-            console.error(erro);
+            
             alert("Não foi possível conectar ao servidor.");
         }
 
@@ -206,7 +206,7 @@ async function cadastrarProduto() {
             document.dispatchEvent(new CustomEvent("produtos-atualizados"));
 
         } catch (erro) {
-            console.error(erro);
+            
             alert("Não foi possível conectar ao servidor.");
             return;
         }
@@ -263,7 +263,7 @@ async function removerProduto(id) {
 
 
     } catch (erro) {
-        console.error(erro);
+        
         alert("Não foi possível se comunicar com o servidor.");
     }
 
@@ -317,7 +317,7 @@ async function alterarStatusProduto(id) {
 
 
     } catch (erro) {
-        console.error(erro);
+        
         alert("Não foi possível se comunicar com o servidor.");
     }
 

@@ -8,7 +8,7 @@ import { createInterface } from "node:readline/promises";
 import process from "node:process";
 
 import db from "../db.js";
-import * as administradoresRepository from "../repositories/administradores.repository.js";
+import * as usuariosRepository from "../repositories/usuarios.repository.js";
 
 let rl = createInterface({ input: process.stdin, output: process.stdout });
 
@@ -92,7 +92,7 @@ function validarSenha(senha) {
 }
 
 async function iniciarConfiguracao() {
-    const jaExisteAdministrador = await administradoresRepository.existeAdministrador();
+    const jaExisteAdministrador = await usuariosRepository.existeAdministrador();
 
     if (jaExisteAdministrador) {
         throw new Error("Já existe um administrador cadastrado. A configuração inicial não pode ser executada novamente.");
@@ -187,7 +187,7 @@ async function iniciarConfiguracao() {
 
 
 
-    const idAdministrador = await administradoresRepository.criarAdministrador(nomeUsuario, senhaHash, segredoTotpCifrado);
+    const idAdministrador = await usuariosRepository.criarUsuario({nomeUsuario, senhaHash, role: "admin", segredoTotpCifrado, totpConfigurado: true});
 
     console.log("\nAdministrador cadastrado com sucesso!");
     console.log(`ID: ${idAdministrador}`);

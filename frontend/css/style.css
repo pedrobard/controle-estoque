@@ -1061,7 +1061,8 @@ tbody td:first-child {
 }
 
 #tela-login,
-#tela-totp {
+#tela-totp,
+#tela-cadastro {
     display: flex;
     width: 100%;
     min-height: 100vh;
@@ -1069,6 +1070,7 @@ tbody td:first-child {
 
 #tela-login[hidden],
 #tela-totp[hidden],
+#tela-cadastro[hidden],
 .layout[hidden],
 #area-autenticacao[hidden] {
     display: none;
@@ -1086,6 +1088,8 @@ tbody td:first-child {
     background-color: var(--sidebar);
     color: var(--sidebar-text);
 }
+
+
 
 /* Identidade */
 
@@ -1202,7 +1206,10 @@ tbody td:first-child {
     padding: 48px 5%;
     background-color: var(--page-bg);
     color: var(--main-text);
+    position: relative;
 }
+
+
 
 .auth-corpo {
     display: flex;
@@ -1259,7 +1266,8 @@ tbody td:first-child {
 }
 
 .auth-apresentacao,
-#form-login {
+#form-login,
+#form-cadastro {
     width: 100%;
     max-width: 340px;
     align-self: center;
@@ -1288,7 +1296,8 @@ tbody td:first-child {
 /* Formulários e campos */
 
 #form-login,
-#form-totp {
+#form-totp,
+#form-cadastro {
     display: flex;
     flex-direction: column;
     gap: 24px;
@@ -1386,7 +1395,8 @@ tbody td:first-child {
     padding-right: 48px;
 }
 
-#btn-mostrar-senha {
+#btn-mostrar-senha,
+#btn-mostrar-senha-cadastro {
     position: absolute;
     right: 14px;
     display: flex;
@@ -1401,7 +1411,8 @@ tbody td:first-child {
 
 /* Botões */
 
-#btn-continuar {
+#btn-continuar,
+#btn-cadastrar {
     width: 100%;
     padding: 14px;
     border: none;
@@ -1415,12 +1426,36 @@ tbody td:first-child {
     transition: background-color 0.2s;
 }
 
-#btn-continuar:hover {
+#btn-continuar:hover,
+#btn-cadastrar:hover {
     background-color: var(--primary-hover);
 }
 
+#btn-acessar-demo {
+    position: absolute;
+    bottom: 24px;
+    left: 5%;
+
+    border: 1px solid var(--border-color);
+    background-color: transparent;
+    color: var(--main-text);
+}
+
+#btn-acessar-demo:hover {
+    background-color: var(--surface-hover);
+}
 
 /* Avisos e segurança */
+
+.auth-link a {
+    text-decoration: none;
+    color: var(--primary);
+}
+
+.auth-link a:hover {
+    color: var(--primary-hover);
+}
+
 
 .auth-aviso {
     margin-top: 16px;
@@ -1502,7 +1537,8 @@ tbody td:first-child {
     font-size: 18px;
 }
 
-#btn-continuar {
+#btn-continuar,
+#btn-cadastrar {
     font-size: 18px;
 }
 

@@ -1,6 +1,6 @@
 import db from "../db.js";
 
-export async function listar() {
+export async function listar(idUsuario) {
     const resultado = await db.query(`
         SELECT
             m.id_movimentacao AS id,
@@ -23,26 +23,23 @@ export async function listar() {
             m.tipo_movimentacao_original AS "tipoMovimentacaoOriginal",
             m.estornada
         FROM movimentacoes m
-        INNER JOIN produtos p
-            ON p.id_produto = m.id_produto
-        ORDER BY
-            m.data_movimentacao DESC,
-            m.id_movimentacao DESC`
+        INNER JOIN produtos p ON p.id_produto = m.id_produto WHERE p.id_usuario = $1
+        ORDER BY m.data_movimentacao DESC,  m.id_movimentacao DESC`, [idUsuario]
     );
 
     return resultado.rows;
 }
 
-export async function buscarProdutoParaAtualizacao(idProduto, client) {
-    const resultado = await client.query(`SELECT * FROM produtos WHERE id_produto = $1 AND excluido = FALSE FOR UPDATE `,
-        [idProduto]);
+export async function buscarProdutoParaAtualizacao(idProduto, idUsuario, client) {
+    const resultado = await client.query(`SELECT * FROM produtos WHERE id_produto = $1 AND id_usuario = $2 AND excluido = FALSE FOR UPDATE `,
+        [idProduto, idUsuario]);
 
     return resultado.rows[0];
 }
 
-export async function atualizarEstoque(idProduto, quantidade, custoMedio, client) {
-    const resultado = await client.query(` UPDATE produtos SET quantidade = $1, custo_medio = $2 WHERE id_produto = $3 RETURNING *`,
-        [quantidade, custoMedio, idProduto]);
+export async function atualizarEstoque(idProduto, idUsuario, quantidade, custoMedio, client) {
+    const resultado = await client.query(`UPDATE produtos SET quantidade = $1, custo_medio = $2 WHERE id_produto = $3 AND id_usuario = $4 RETURNING *`,
+        [quantidade, custoMedio, idProduto, idUsuario]);
 
     return resultado.rows[0];
 }
@@ -78,43 +75,50 @@ export async function cadastrar(dados, client) {
 }
 
 // consultar o produto vinculado à movimentação original
-export async function buscarProdutoDaMovimentacao(idMovimentacao, client) {
-    const resultado = await client.query(`SELECT id_produto FROM movimentacoes WHERE id_movimentacao = $1`, [idMovimentacao]);
+export async function buscarProdutoDaMovimentacao(idMovimentacao, idUsuario, client) {
+    const resultado = await client.query(`SELECT m.id_produto FROM movimentacoes m
+        INNER JOIN produtos p ON p.id_produto = m.id_produto WHERE id_movimentacao = $1 AND p.id_usuario = $2`,
+        [idMovimentacao, idUsuario]);
 
     return resultado.rows[0];
 }
 
 // consultar e bloquear o produto antes de bloquear a movimentação original
-export async function buscarProdutoParaEstorno(idProduto, client) {
-    const resultado = await client.query(` SELECT quantidade, ativo, excluido FROM produtos WHERE id_produto = $1 FOR UPDATE`, [idProduto]);
+export async function buscarProdutoParaEstorno(idProduto, idUsuario, client) {
+    const resultado = await client.query(` SELECT quantidade, ativo, excluido FROM produtos WHERE id_produto = $1 AND id_usuario = $2 FOR UPDATE`,
+        [idProduto, idUsuario]);
 
     return resultado.rows[0];
 }
 
 // consultar e bloquear a movimentação original após bloquear o produto
-export async function buscarMovimentacaoParaEstorno(idMovimentacao, client) {
-    const resultado = await client.query(`SELECT * FROM movimentacoes WHERE id_movimentacao = $1  FOR UPDATE`, [idMovimentacao]);
+export async function buscarMovimentacaoParaEstorno(idMovimentacao, idUsuario, client) {
+    const resultado = await client.query(`SELECT m.* FROM movimentacoes m
+        INNER JOIN produtos p ON p.id_produto = m.id_produto WHERE id_movimentacao = $1 AND p.id_usuario = $2  FOR UPDATE OF m`,
+        [idMovimentacao, idUsuario]);
 
     return resultado.rows[0];
 }
 
 // consultar as movimentações do produto para reconstruir o estoque
-export async function listarMovimentacoesParaReconstrucao(idProduto, client) {
-    const resultado = await client.query(` SELECT * FROM movimentacoes WHERE id_produto = $1 ORDER BY data_movimentacao ASC, id_movimentacao ASC`,
-        [idProduto]);
+export async function listarMovimentacoesParaReconstrucao(idProduto, idUsuario, client) {
+    const resultado = await client.query(`SELECT m.* FROM movimentacoes m
+         INNER JOIN produtos p ON p.id_produto = m.id_produto WHERE m.id_produto = $1  AND p.id_usuario = $2
+         ORDER BY m.data_movimentacao ASC, m.id_movimentacao ASC`,
+        [idProduto, idUsuario]);
 
     return resultado.rows;
 }
 
 
 // atualizar a movimentação original alterando o campo estornada para true
-export async function marcarMovimentacaoComoEstornada(idMovimentacao, client) {
-    const resultado = await client.query(` UPDATE movimentacoes SET estornada = TRUE WHERE id_movimentacao = $1 AND estornada = FALSE
-        RETURNING *`, [idMovimentacao]);
+export async function marcarMovimentacaoComoEstornada(idMovimentacao, idUsuario, client) {
+    const resultado = await client.query(`UPDATE movimentacoes SET estornada = TRUE WHERE id_movimentacao = $1 AND estornada = FALSE
+              AND EXISTS (SELECT 1 FROM produtos p WHERE p.id_produto = movimentacoes.id_produto AND p.id_usuario = $2) RETURNING *`,
+        [idMovimentacao, idUsuario]);
 
     return resultado.rows[0];
 }
-
 // inserir a movimentação de estorno no banco de dados
 export async function cadastrarEstorno(dados, client) {
     const resultado = await client.query(`
@@ -144,9 +148,9 @@ export async function cadastrarEstorno(dados, client) {
 }
 
 // consultar e bloquear o produto para realizar o ajuste de estoque
-export async function buscarProdutoParaAjuste(idProduto, client) {
-    const resultado = await client.query(`SELECT quantidade, custo_medio, ativo, excluido FROM produtos WHERE id_produto = $1 FOR UPDATE`,
-        [idProduto]);
+export async function buscarProdutoParaAjuste(idProduto, idUsuario, client) {
+    const resultado = await client.query(`SELECT quantidade, custo_medio, ativo, excluido FROM produtos
+         WHERE id_produto = $1 AND id_usuario = $2 FOR UPDATE`, [idProduto, idUsuario]);
 
     return resultado.rows[0];
 }
@@ -178,3 +182,4 @@ export async function cadastrarAjuste(dados, client) {
 
     return resultado.rows[0];
 }
+

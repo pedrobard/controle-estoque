@@ -33,7 +33,7 @@ export async function carregarMovimentacoes() {
         return true;
 
     } catch (erro) {
-        console.error(erro);
+        
         alert("Não foi possível carregar o histórico de movimentações.");
         exibirErroHistorico();
         return false;
@@ -539,7 +539,7 @@ async function estornarMovimentacao(id) {
 
 
     } catch (erro) {
-        console.error(erro);
+        
         alert("Não foi possível conectar ao servidor.");
     }
 

@@ -1,5 +1,5 @@
 export function verificarAutenticacao(req, res, next) {
-    if (req.session?.autenticado !== true || !req.session?.idAdministrador) {
+    if (req.session?.autenticado !== true || !req.session?.idUsuario) {
         return res.status(401).json({ erro: "Autenticação necessária." });
     }
 

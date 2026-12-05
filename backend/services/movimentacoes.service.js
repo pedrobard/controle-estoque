@@ -3,13 +3,13 @@ import * as movimentacoesRepository from "../repositories/movimentacoes.reposito
 import db from "../db.js";
 import { reverterTransacao } from "../utils/transacoes.js";
 
-export async function listar() {
-    const movimentacoes = await movimentacoesRepository.listar();
+export async function listar(idUsuario) {
+    const movimentacoes = await movimentacoesRepository.listar(idUsuario);
 
     return movimentacoes;
 }
 
-export async function cadastrar(dados) {
+export async function cadastrar(idUsuario, dados) {
     const { idProduto, tipo, quantidade, valorUnitario } = dados;
 
     //validações idProduto e conversão
@@ -127,10 +127,7 @@ export async function cadastrar(dados) {
 
         etapa = "buscar e bloquear produto";
 
-        const produto = await movimentacoesRepository.buscarProdutoParaAtualizacao(
-            idProdutoNum,
-            client
-        );
+        const produto = await movimentacoesRepository.buscarProdutoParaAtualizacao(idProdutoNum, idUsuario, client);
 
         if (!produto) {
             const erro = new Error("Produto não encontrado.");
@@ -161,7 +158,7 @@ export async function cadastrar(dados) {
 
             etapa = "atualizar estoque do produto";
 
-            await movimentacoesRepository.atualizarEstoque(idProdutoNum, novaQuantidade, novoCustoMedio, client);
+            await movimentacoesRepository.atualizarEstoque(idProdutoNum, idUsuario, novaQuantidade, novoCustoMedio, client);
 
             etapa = "cadastrar movimentação";
 
@@ -194,7 +191,7 @@ export async function cadastrar(dados) {
 
             etapa = "atualizar estoque do produto";
 
-            await movimentacoesRepository.atualizarEstoque(idProdutoNum, novaQuantidade, novoCustoMedio, client);
+            await movimentacoesRepository.atualizarEstoque(idProdutoNum, idUsuario, novaQuantidade, novoCustoMedio, client);
 
             //cadastrar a movimentação
 
@@ -250,7 +247,7 @@ export async function cadastrar(dados) {
 
 
 
-export async function estornar(id, motivo) {
+export async function estornar(idUsuario, id, motivo) {
 
     // validação do ID da movimentação original
     if (id === undefined || id === null || (typeof id === "string" && id.trim() === "")) {
@@ -306,7 +303,7 @@ export async function estornar(id, motivo) {
         // consultar o produto da movimentação
         etapa = "consultar produto da movimentação";
 
-        const produtoMovimentacao = await movimentacoesRepository.buscarProdutoDaMovimentacao(idMovimentacaoOriginal, client);
+        const produtoMovimentacao = await movimentacoesRepository.buscarProdutoDaMovimentacao(idMovimentacaoOriginal, idUsuario, client);
 
         if (!produtoMovimentacao) {
             const erro = new Error("Movimentação não encontrada.");
@@ -322,7 +319,7 @@ export async function estornar(id, motivo) {
 
         etapa = "bloquear produto";
 
-        const produto = await movimentacoesRepository.buscarProdutoParaEstorno(idProduto, client);
+        const produto = await movimentacoesRepository.buscarProdutoParaEstorno(idProduto, idUsuario, client);
 
         if (!produto) {
             const erro = new Error("Produto não encontrado.");
@@ -349,7 +346,7 @@ export async function estornar(id, motivo) {
 
         etapa = "consultar movimentação original";
 
-        const movimentacaoOriginal = await movimentacoesRepository.buscarMovimentacaoParaEstorno(idMovimentacaoOriginal, client);
+        const movimentacaoOriginal = await movimentacoesRepository.buscarMovimentacaoParaEstorno(idMovimentacaoOriginal, idUsuario, client);
 
         if (!movimentacaoOriginal) {
             const erro = new Error("Movimentação não encontrada.");
@@ -386,7 +383,7 @@ export async function estornar(id, motivo) {
 
         etapa = "consultar histórico de movimentações";
 
-        const movimentacoes = await movimentacoesRepository.listarMovimentacoesParaReconstrucao(idProduto, client);
+        const movimentacoes = await movimentacoesRepository.listarMovimentacoesParaReconstrucao(idProduto, idUsuario, client);
 
         if (movimentacoes.length === 0) {
             const erro = new Error("Não existem movimentações para reconstruir o estoque.");
@@ -511,7 +508,7 @@ export async function estornar(id, motivo) {
 
         etapa = "atualizar estoque do produto";
 
-        const produtoAtualizado = await movimentacoesRepository.atualizarEstoque(idProduto, quantidadeReconstruida,
+        const produtoAtualizado = await movimentacoesRepository.atualizarEstoque(idProduto, idUsuario, quantidadeReconstruida,
             custoMedioReconstruido, client);
 
         if (!produtoAtualizado) {
@@ -525,7 +522,7 @@ export async function estornar(id, motivo) {
 
         etapa = "marcar movimentação original como estornada";
 
-        const movimentacaoEstornada = await movimentacoesRepository.marcarMovimentacaoComoEstornada(idMovimentacaoOriginal, client);
+        const movimentacaoEstornada = await movimentacoesRepository.marcarMovimentacaoComoEstornada(idMovimentacaoOriginal,idUsuario, client);
 
         if (!movimentacaoEstornada) {
             const erro = new Error("Esta movimentação já foi estornada.");

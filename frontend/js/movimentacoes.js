@@ -75,7 +75,7 @@ async function registrarMovimentacao() {
 
 
     } catch (erro) {
-        console.error(erro);
+       
         alert("Não foi possível conectar ao servidor.");
     }
 
@@ -173,7 +173,7 @@ async function registrarAjusteEstoque() {
 
 
     } catch (erro) {
-        console.error(erro);
+        
         alert("Não foi possível conectar ao servidor.");
     }
 }

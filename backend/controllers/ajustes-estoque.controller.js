@@ -2,7 +2,9 @@ import * as ajustesEstoqueService from "../services/ajustes-estoque.service.js";
 
 export async function ajustar(req, res) {
     try {
-        const resultado = await ajustesEstoqueService.ajustar(req.body);
+        const idUsuario = req.session.idUsuario;
+
+        const resultado = await ajustesEstoqueService.ajustar(idUsuario, req.body);
 
         return res.status(201).json({ mensagem: "Estoque ajustado com sucesso.", dados: resultado});
 

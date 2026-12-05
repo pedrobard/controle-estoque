@@ -2,7 +2,9 @@ import * as movimentacoesService from "../services/movimentacoes.service.js";
 
 export async function listar(req, res) {
     try {
-        const movimentacoes = await movimentacoesService.listar();
+         const idUsuario = req.session.idUsuario;
+
+        const movimentacoes = await movimentacoesService.listar(idUsuario);
 
         return res.status(200).json({ mensagem: "Movimentações encontradas com sucesso.", dados: movimentacoes });
 
@@ -15,9 +17,11 @@ export async function listar(req, res) {
 
 export async function cadastrar(req, res) {
     try {
+         const idUsuario = req.session.idUsuario;
+
         const { idProduto, tipo, quantidade, valorUnitario } = req.body;
 
-        const resultado = await movimentacoesService.cadastrar({idProduto, tipo, quantidade, valorUnitario});
+        const resultado = await movimentacoesService.cadastrar(idUsuario, {idProduto, tipo, quantidade, valorUnitario});
 
         return res.status(201).json({ mensagem: "Movimentação cadastrada com sucesso.", dados: resultado});
 
@@ -30,10 +34,12 @@ export async function cadastrar(req, res) {
 
 export async function estornar(req, res) {
     try {
+         const idUsuario = req.session.idUsuario;
+
         const id = req.params.id;
         const { motivo } = req.body;
 
-        const resultado = await movimentacoesService.estornar(id, motivo);
+        const resultado = await movimentacoesService.estornar(idUsuario, id, motivo);
 
         return res.status(201).json({ mensagem: "Movimentação estornada com sucesso.", dados: resultado });
 

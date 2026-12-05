@@ -5,7 +5,7 @@ import { reverterTransacao } from "../utils/transacoes.js";
 
 
 
-export async function ajustar(dados) {
+export async function ajustar(idUsuario, dados) {
     const { idProduto, quantidadeFisica, motivo, custoUnitario } = dados;
 
     //validações idProduto e conversão
@@ -97,7 +97,7 @@ export async function ajustar(dados) {
 
         etapa = "buscar e bloquear produto";
 
-        const produto = await movimentacoesRepository.buscarProdutoParaAjuste(idProdutoNum, client);
+        const produto = await movimentacoesRepository.buscarProdutoParaAjuste(idProdutoNum, idUsuario, client);
 
         if (!produto) {
 
@@ -188,7 +188,7 @@ export async function ajustar(dados) {
 
         etapa = "atualizar estoque do produto";
 
-        const produtoAtualizado = await movimentacoesRepository.atualizarEstoque(idProdutoNum, quantidadeFisicaNum, custoMedioFinal,
+        const produtoAtualizado = await movimentacoesRepository.atualizarEstoque(idProdutoNum, idUsuario, quantidadeFisicaNum, custoMedioFinal,
             client);
 
         if (!produtoAtualizado) {

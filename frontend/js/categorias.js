@@ -29,7 +29,7 @@ export async function carregarCategorias() {
         return true;
 
     } catch (erro) {
-        console.error(erro);
+        
         alert("Não foi possível carregar as categorias. Verifique a conexão com o servidor.");
         return false;
     }
@@ -74,7 +74,7 @@ async function cadastrarCategoria() {
             formCadastrarCategoria.reset();
 
         } catch (erro) {
-            console.error(erro);
+            
             alert("Não foi possível conectar ao servidor.");
         }
 
@@ -117,7 +117,7 @@ async function cadastrarCategoria() {
             formCadastrarCategoria.reset();
 
         } catch (erro) {
-            console.error(erro);
+            
             alert("Não foi possível conectar ao servidor.");
         }
     }
@@ -159,7 +159,7 @@ export async function removerCategoria(id) {
 
 
     } catch (erro) {
-        console.error(erro);
+        
         alert("Não foi possível conectar ao servidor.");
     }
 

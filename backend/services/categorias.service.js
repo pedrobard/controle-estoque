@@ -5,13 +5,13 @@ import { reverterTransacao } from "../utils/transacoes.js";
 
 
 
-export async function listar() {
-    const categorias = await categoriasRepository.listar();
+export async function listar(idUsuario) {
+    const categorias = await categoriasRepository.listar(idUsuario);
 
     return categorias;
 }
 
-export async function cadastrar(nome) {
+export async function cadastrar(idUsuario, nome) {
     if (typeof nome !== "string" || nome.trim() === "") {
         const erro = new Error("Nome inválido.");
         erro.status = 400;
@@ -33,7 +33,7 @@ export async function cadastrar(nome) {
 
         // verificar categoria duplicada
         etapa = "consultar categoria duplicada";
-        const categoriaExistente = await categoriasRepository.buscarPorNome(nome.trim(), client);
+        const categoriaExistente = await categoriasRepository.buscarPorNome(idUsuario, nome.trim(), client);
 
         if (categoriaExistente) {
             const erro = new Error("Essa categoria já foi cadastrada.");
@@ -44,7 +44,7 @@ export async function cadastrar(nome) {
 
         // cadastrar categoria
         etapa = "cadastrar categoria";
-        const categoria = await categoriasRepository.cadastrar(nome.trim(), client);
+        const categoria = await categoriasRepository.cadastrar(idUsuario, nome.trim(), client);
 
         // confirmar transação
         etapa = "confirmar transação";
@@ -98,7 +98,7 @@ export async function cadastrar(nome) {
 }
 
 
-export async function editar(id, nome) {
+export async function editar(idUsuario, id, nome) {
 
 
     if (!Number.isInteger(id) || id <= 0) {
@@ -134,7 +134,7 @@ export async function editar(id, nome) {
 
         //categoria que esta tentando editar existe?
         etapa = "consultar categoria";
-        const categoriaExistente = await categoriasRepository.buscarPorId(id, client);
+        const categoriaExistente = await categoriasRepository.buscarPorId(idUsuario, id, client);
 
         if (!categoriaExistente) {
             const erro = new Error("Categoria não encontrada.");
@@ -146,7 +146,7 @@ export async function editar(id, nome) {
 
         //verificar duplicidade
         etapa = "consultar categoria duplicada";
-        const categoriaComMesmoNome = await categoriasRepository.buscarPorNome(nome.trim(), client);
+        const categoriaComMesmoNome = await categoriasRepository.buscarPorNome(idUsuario, nome.trim(), client);
 
         if (categoriaComMesmoNome && categoriaComMesmoNome.id !== id) {
             const erro = new Error("Essa categoria já foi cadastrada.");
@@ -158,7 +158,7 @@ export async function editar(id, nome) {
 
         //atualizar o nome da categoria
         etapa = "atualizar categoria";
-        const categoriaAtualizada = await categoriasRepository.editar(id, nome.trim(), client);
+        const categoriaAtualizada = await categoriasRepository.editar(idUsuario, id, nome.trim(), client);
 
         etapa = "confirmar transação";
         await client.query("COMMIT");
@@ -212,7 +212,7 @@ export async function editar(id, nome) {
 }
 
 
-export async function excluir(id) {
+export async function excluir(idUsuario, id) {
     if (!Number.isInteger(id) || id <= 0) {
         const erro = new Error("O ID é inválido.");
         erro.status = 400;
@@ -234,7 +234,7 @@ export async function excluir(id) {
 
         // consultar categoria e bloquear sua linha
         etapa = "consultar categoria";
-        const categoriaExistente = await categoriasRepository.buscarPorId(id, client);
+        const categoriaExistente = await categoriasRepository.buscarPorId(idUsuario, id, client);
 
         if (!categoriaExistente) {
             const erro = new Error("Categoria não encontrada.");
@@ -245,7 +245,7 @@ export async function excluir(id) {
 
         // consultar produtos vinculados
         etapa = "consultar produtos vinculados";
-        const produtoVinculado = await categoriasRepository.buscarProdutoVinculado(id, client);
+        const produtoVinculado = await categoriasRepository.buscarProdutoVinculado(idUsuario, id, client);
 
         if (produtoVinculado) {
             const erro = new Error("A categoria possui produtos vinculados.");
@@ -256,7 +256,7 @@ export async function excluir(id) {
 
         // excluir categoria
         etapa = "excluir categoria";
-        const categoriaExcluida = await categoriasRepository.excluir(id, client);
+        const categoriaExcluida = await categoriasRepository.excluir(idUsuario, id, client);
 
         if (!categoriaExcluida) {
             const erro = new Error("Categoria não encontrada.");

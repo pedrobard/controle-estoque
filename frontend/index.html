@@ -80,10 +80,17 @@
 
                         <button type="submit" id="btn-continuar">Continuar</button>
 
+                        <button type="button" id="btn-acessar-demo">Acessar demonstração</button>
+
                     </form>
+
+                    </form>
+                    <p class="auth-link"> Não tem uma conta? <a href="#" id="btn-ir-cadastro">Cadastre-se</a></p>
 
                     <p class="auth-aviso">Na próxima etapa, confirme seu código TOTP.</p>
                     <hr>
+
+
 
                     <p class="auth-info-seguranca">Protegido por autenticação em duas etapas.</p>
 
@@ -156,6 +163,72 @@
 
 
         </section>
+
+
+        <section id="tela-cadastro" hidden>
+
+            <main class="auth-conteudo">
+                <div class="auth-cabecalho">
+                    <span>ACESSO AO SISTEMA</span>
+                    <span>Criação de conta</span>
+                </div>
+
+                <div class="auth-corpo">
+
+                    <div class="auth-apresentacao">
+                        <h2>Cadastre-se</h2>
+                        <p>Preencha os campos para criar sua conta</p>
+                    </div>
+
+                    <form id="form-cadastro">
+
+                        <div class="auth-campo">
+                            <label for="nome-usuario-cadastro">Nome de usuário</label>
+                            <input type="text" id="nome-usuario-cadastro" name="nomeUsuario"
+                                placeholder="Digite seu nome de usuário" autocomplete="username" required>
+                        </div>
+
+                        <div class="auth-campo">
+                            <label for="senha-cadastro">Senha</label>
+
+                            <div class="auth-senha-container">
+                                <input type="password" id="senha-cadastro" name="senha" placeholder="Digite sua senha"
+                                    autocomplete="new-password" required>
+
+                                <button type="button" id="btn-mostrar-senha-cadastro">Mostrar</button>
+                            </div>
+
+                        </div>
+                        <div class="auth-campo">
+                            <label for="confirmar-senha-cadastro">Confirmar senha</label>
+                            <input type="password" id="confirmar-senha-cadastro" name="confirmarSenha"
+                                placeholder="Digite sua senha novamente" autocomplete="new-password" required>
+                        </div>
+
+                        <button type="submit" id="btn-cadastrar">Criar conta</button>
+
+                    </form>
+                    <p class="auth-link">
+                        Já tem uma conta? <a href="#" id="btn-voltar-login">Faça login</a>
+                    </p>
+
+                    <p class="auth-aviso"> Após criar sua conta, você poderá habilitar a autenticação em duas etapas nas
+                        configurações.</p>
+
+                    <hr>
+
+                    <p class="auth-info-seguranca"> Proteja sua conta com uma senha segura.</p>
+
+                </div>
+
+                <footer class="auth-rodape">
+                    <p>Gestão de estoque · Área privada</p>
+                </footer>
+            </main>
+
+        </section>
+
+
 
     </div>
 
