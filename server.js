@@ -1,3 +1,4 @@
+import express from "express";
 import app from "./backend/app.js";
 
 const PORT = Number(process.env.PORT) || 3000;
