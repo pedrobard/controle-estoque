@@ -1,8 +1,6 @@
-import dotenv from "dotenv";
 import pg from "pg";
 import { readFileSync } from "node:fs";
 
-dotenv.config();
 
 const configuracaoSSL = process.env.NODE_ENV === "production" ?
      {
